@@ -1,12 +1,15 @@
-print("hello")
-s="omkar dhulugade"
-print(len(s), s.upper() , s.split())
-k=4
-c=3
-print(4/3,4//3)
-print(str(43)+"!")
-print(int("34")+100)
-#a comment
-i=0
-for i in range(0,11,2):
-    print(i)
+with open("fileWriteCheck/log.txt","w") as f:
+    f.write("\nhi this is omkar,\ni m writing this inside this log file - day 1\n")
+
+
+with open("fileWriteCheck/log.txt","r") as f:
+    for line in f:
+        print(line.strip())
+
+with open("fileWriteCheck/log.txt","a") as f:
+    f.write("\nhello this is - day 2")
+
+    
+with open("fileWriteCheck/log.txt","r") as f:
+    for line in f:
+        print(line.strip())

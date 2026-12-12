@@ -1,6 +1,24 @@
 import numpy as np 
 import torch 
-from l0_numpy import gelu,layer_norm
+from l0_numpy import gelu,layer_norm,causal_mask,softmax
+
+#test for softmax code
+from scipy.special import softmax as scipy_softmax
+
+def test_softmax_matches_scipy():
+    x = np.random.default_rng(0).standard_normal((4, 6))
+    assert np.allclose(softmax(x, axis=-1), scipy_softmax(x, axis=-1), atol=1e-5)
+
+def test_softmax_large_values():
+    x = np.array([[1000.0, 1001.0]])
+    out = softmax(x, axis=-1)
+    assert np.all(np.isfinite(out))
+    assert np.allclose(out, scipy_softmax(x, axis=-1), atol=1e-5)
+
+def test_softmax_rows_sum_to_one():
+    x = np.random.default_rng(1).standard_normal((3, 5))
+    assert np.allclose(softmax(x, axis=-1).sum(axis=-1), 1.0)
+
 
 
 #test for the GELU code
@@ -20,3 +38,14 @@ def test_layer_norm_torch():
         torch.tensor(x), (8,), torch.tensor(gamma), torch.tensor(beta), eps=1e-5
     ).numpy()
     assert np.allclose(layer_norm(x, gamma, beta, eps=1e-5), ref, atol=1e-5)
+
+#test for causal mask
+
+def test_causal_mask():
+    expected = np.array([[0, -np.inf, -np.inf],
+                         [0,  0,      -np.inf],
+                         [0,  0,       0     ]])
+    assert np.array_equal(causal_mask(3), expected)
+
+def test_causal_mask_size_one():
+    assert np.array_equal(causal_mask(1), np.array([[0.0]]))

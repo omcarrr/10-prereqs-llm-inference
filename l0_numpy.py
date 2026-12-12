@@ -2,9 +2,9 @@ import numpy as np
 
 
 #creating a softmax
-def softmax(x):
-    e=np.exp(x-x.max(axis=-1 , keepdims=True))
-    return e/e.sum(axis=-1,keepdims=True)
+def softmax(x,axis=-1):
+    e=np.exp(x-x.max(axis=axis , keepdims=True))
+    return e/e.sum(axis=axis,keepdims=True)
 
 
 #ok now for the GeLU
@@ -24,12 +24,34 @@ def layer_norm(x,gamma,beta,eps=1e-5):
     v= ((x-m)**2).mean(axis=-1,keepdims=True)
     temp=(x-m)/(np.sqrt(v+eps))
     return gamma*temp+beta
-    
+
+
+#causal mask
+#test for causal mask
+def causal_mask(n):
+
+    x=np.ones([n,n])
+    x=np.triu(x,k=1)
+    x=np.where(x==1,-np.inf,0.0)
+    return x
+
+'''
+alternate approach for this is
+ 
+def causal_mask(n):
+
+    x=np.full((n,n),-np.inf) 
+    x=np.triu(x,k=1)
+    return x
+
+'''
 
 
 if __name__=="__main__":
     x=np.array([-1,0,1])
     print(gelu(x))
+
+
 
 
 

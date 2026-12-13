@@ -1,7 +1,7 @@
 import numpy as np 
 import torch 
-from l0_numpy import gelu,layer_norm,causal_mask,softmax
-
+from l0_numpy import gelu,layer_norm,causal_mask,softmax,matmul_loops
+import pytest
 #test for softmax code
 from scipy.special import softmax as scipy_softmax
 
@@ -49,3 +49,12 @@ def test_causal_mask():
 
 def test_causal_mask_size_one():
     assert np.array_equal(causal_mask(1), np.array([[0.0]]))
+
+
+
+#test for matrix multiplication comparing numPy vs normal code
+def test_matmul_loops_matches_numpy():
+    rng = np.random.default_rng(0)
+    A = rng.standard_normal((2, 3))
+    B = rng.standard_normal((3, 4))
+    assert np.allclose(matmul_loops(A, B), A @ B, atol=1e-5)

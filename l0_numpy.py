@@ -46,11 +46,25 @@ def causal_mask(n):
 
 '''
 
+#matrix multiplication using loops
+def matmul_loops(a,b):
+    m,n=np.shape(a)
+    g,k=np.shape(b)
+    if(n!=g):
+        return 
+    x=np.zeros((m,k))
+    #a@b
+    for i in range(m):
+        for j in range(k):
+            for u in range(g):
+                x[i][j]+=a[i][u]*b[u][j]
+    return x
 
 if __name__=="__main__":
-    x=np.array([-1,0,1])
-    print(gelu(x))
+    x=np.array([[1,2,3],[5,4,2]]) #2x3
+    y=np.array([[1,2,3,4],[4,3,5,2],[6,6,7,8]]) #3x4
 
+    print(matmul_loops(x,y))
 
 
 

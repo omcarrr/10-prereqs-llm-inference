@@ -14,7 +14,7 @@ def gelu(x):
     g= x+0.044715*x**3
     c= np.sqrt(2/np.pi)
     t=np.tanh(c*g)
-    return 0.5 * x * (1+t)
+    return 0.5*x*(1+t)
 
 
 #Layer_norm(x) code

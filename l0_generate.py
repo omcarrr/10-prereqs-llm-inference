@@ -5,11 +5,18 @@ model= AutoModelForCausalLM.from_pretrained("gpt2").eval()
 
 tok=AutoTokenizer.from_pretrained("gpt2")
 prompt="The cat sat on and then she felt so sleepy"
-ids=tok(prompt,return_tensors="pt").input_ids
 
-print(ids.shape)
+def my_generate(prompt,n_new):
+    
+    ids=tok(prompt,return_tensors="pt").input_ids
+    with torch.no_grad():
+        for i in range(n_new):
+            logits=model(ids).logits
+            next_score=logits[:,-1,:]
+            next_id=next_score.argmax(dim=1,keepdim=True)
+            ids= torch.cat([ids,next_id],dim=1)
+    return ids
 
-with torch.no_grad():
-    outputs=model(ids)
-
-print(outputs.logits.shape)
+out=my_generate("The cat sat on",10)
+print(out.shape)
+print(tok.decode(out[0]))

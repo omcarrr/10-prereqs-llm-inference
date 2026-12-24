@@ -39,4 +39,27 @@ print("Task 5: Time each step")
 import time
 import matplotlib.pyplot as plt
 
+def timed_generate(prompt,n_new):
+    ids=tok(prompt,return_tensors="pt").input_ids
+    times=[]
+    with torch.no_grad():
+        for i in range (n_new):
+            start=time.perf_counter()
+            logits=model(ids).logits
+            next_score=logits[:,-1,:]
+            next_id=next_score.argmax(dim=1,keepdim=True)
+            ids=torch.cat([ids,next_id],dim=1)
+            end=time.perf_counter()
+            times.append((end-start)*1000)
 
+    return ids,times
+
+timed_generate("The cat sat on",5) #warmup step
+ids,times=timed_generate("The cat sat on",100)
+steps=range(1,len(times)+1)
+plt.plot(steps,times)
+plt.xlabel("step (new token number)")
+plt.ylabel("time per step(ms)")
+plt.title("GPT-2 without cache (MEASURED)")
+plt.savefig("l0_timing.png")
+plt.show()

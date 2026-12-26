@@ -62,4 +62,26 @@ plt.xlabel("step (new token number)")
 plt.ylabel("time per step(ms)")
 plt.title("GPT-2 without cache (MEASURED)")
 plt.savefig("l0_timing.png")
-plt.show()
+# plt.show()  
+#above line is hidden bcuz of next part to run smooth
+
+def sample_generate(prompt,n_new,temperature):
+    ids=tok(prompt,return_tensors="pt").input_ids
+    with torch.no_grad():
+        for i in range(n_new):
+            logits=model(ids).logits
+            next_score=logits[:,-1,:]
+            scaled= next_score/temperature
+            probs=torch.softmax(scaled,dim=-1)
+            next_id=torch.multinomial(probs,num_samples=1)
+            ids= torch.cat([ids,next_id],dim=1)
+    return ids
+
+
+print("\n--------------------------------------------------")
+print("\n Task 6 , taking random scores using temperature parameter")
+for t in [0.2, 1.5]:
+    out = sample_generate("The cat sat on", 20, t)
+    print(t, "->", tok.decode(out[0]))
+
+

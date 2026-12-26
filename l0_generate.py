@@ -4,7 +4,7 @@ from transformers import AutoTokenizer,AutoModelForCausalLM
 model= AutoModelForCausalLM.from_pretrained("gpt2").eval()
 
 tok=AutoTokenizer.from_pretrained("gpt2")
-prompts=["The cat sat on"]
+prompts=["The cat sat on","two plus two is..","macOs is built on..","ben Tennyson was a","Color of sky is blue"]
 
 def my_generate(prompt,n_new):
     
@@ -61,7 +61,7 @@ plt.plot(steps,times)
 plt.xlabel("step (new token number)")
 plt.ylabel("time per step(ms)")
 plt.title("GPT-2 without cache (MEASURED)")
-plt.savefig("l0_timing.png")
+# plt.savefig("l0_timing.png")
 # plt.show()  
 #above line is hidden bcuz of next part to run smooth
 
@@ -85,3 +85,6 @@ for t in [0.2, 1.5]:
     print(t, "->", tok.decode(out[0]))
 
 
+print("\n--------------------------------------------------")
+print(model.config.n_layer, model.config.n_head, model.config.n_embd)
+print(sum(p.numel() for p in model.parameters()))
